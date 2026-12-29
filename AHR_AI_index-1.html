@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AHR AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f8ff;color:#17243a;font-family:Arial,sans-serif}
+header{background:#1769e0;color:white;padding:18px 20px;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:14px;background:white;color:#1769e0;display:grid;place-items:center;font-weight:800;font-size:19px}
+h1{font-size:22px;margin:0}header small{opacity:.9}
+main{max-width:760px;margin:22px auto;padding:0 14px}.panel{background:white;border:1px solid #dce7f7;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 5px 20px #174b8610}
+h2{font-size:18px;margin:0 0 12px}.chat{height:310px;overflow:auto;background:#f7faff;border-radius:12px;padding:12px}
+.msg{padding:10px 12px;border-radius:13px;margin:8px 0;max-width:88%;line-height:1.45;white-space:pre-wrap}.bot{background:#e5efff}.user{background:#1769e0;color:white;margin-left:auto}
+form{display:flex;gap:8px;margin-top:12px}input{min-width:0;flex:1;border:1px solid #cbd8eb;border-radius:12px;padding:13px;font-size:15px}
+button{border:0;border-radius:12px;background:#1769e0;color:white;padding:12px 16px;font-weight:700;font-size:14px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.quick button{background:#eaf2ff;color:#1559bd}
+video{width:100%;max-height:320px;background:#101827;border-radius:12px;display:none;margin:10px 0}#status{font-size:13px;color:#5a6b83;margin-top:8px}
+footer{text-align:center;color:#718096;font-size:12px;padding:10px}
+</style></head>
+<body>
+<header><div class="logo">AHR</div><div><h1>AHR AI</h1><small>તમારો AI સહાયક — Demo</small></div></header>
+<main>
+<section class="panel"><h2>💬 AHR AI સાથે વાત કરો</h2><div id="chat" class="chat"><div class="msg bot">નમસ્તે! હું AHR AI Demo છું. તમે શું જાણવા માંગો છો?</div></div>
+<form id="form"><input id="prompt" placeholder="તમારો પ્રશ્ન લખો..." autocomplete="off"><button>મોકલો</button></form>
+<div class="quick"><button type="button" data-q="નમસ્તે AHR AI!">નમસ્તે</button><button type="button" data-q="મને અભ્યાસમાં મદદ કરો">અભ્યાસ મદદ</button><button type="button" data-q="એક પ્રવાસ પોસ્ટ માટે વિચાર આપો">પ્રવાસ પોસ્ટ</button></div>
+<div id="status">આ હાલમાં ડેમો છે; સાચા AI જવાબો માટે AI API જોડવાની જરૂર છે.</div></section>
+<section class="panel"><h2>📷 Camera</h2><p>કેમેરા ચાલુ કરીને ફોટો લો. બ્રાઉઝર પર camera permission આપો.</p><button id="start">કેમેરા ચાલુ કરો</button> <button id="snap">ફોટો લો</button> <button id="stop">બંધ કરો</button><video id="video" autoplay playsinline></video><canvas id="canvas" style="width:100%;display:none;border-radius:12px"></canvas><div id="camstatus"></div></section>
+</main><footer>AHR AI Demo • White + Blue</footer>
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('prompt');
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function send(t){t=(t||input.value).trim();if(!t)return;add(t,'user');input.value='';let reply='આ AHR AI નો Demo છે. હાલમાં હું નમૂનાના જવાબો આપું છું. સાચા AI જવાબો માટે API જોડવાની રહેશે.';if(/નમસ્તે|hello|hi/i.test(t))reply='નમસ્તે! AHR AI માં તમારું સ્વાગત છે.';else if(/અભ્યાસ|ભણ|study/i.test(t))reply='કયો વિષય છે? તમારો પ્રશ્ન લખો. આ ડેમોમાં જવાબો મર્યાદિત છે.';else if(/પ્રવાસ|પોસ્ટ|travel/i.test(t))reply='પ્રવાસ પોસ્ટ માટે સુંદર ફોટો, મોટું સ્થળનું નામ અને 2-3 નાની વિગતો ઉમેરો.';setTimeout(()=>add(reply,'bot'),250)}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();send()});
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.q)));
+let stream=null;const video=document.getElementById('video'),canvas=document.getElementById('canvas'),cs=document.getElementById('camstatus');
+document.getElementById('start').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('આ બ્રાઉઝરમાં કેમેરા ઉપલબ્ધ નથી. HTTPS પર ખોલો.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});video.srcObject=stream;video.style.display='block';cs.textContent='કેમેરા ચાલુ છે.'}catch(e){cs.textContent='કેમેરા શરૂ ન થયો: '+e.message+' — સાઇટને camera permission આપો અને HTTPS વાપરો.'}};
+document.getElementById('snap').onclick=()=>{if(!stream){cs.textContent='પહેલાં કેમેરા ચાલુ કરો.';return}canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);canvas.style.display='block';cs.textContent='ફોટો આ પેજ પર લેવામાં આવ્યો. તે AI ને મોકલાતો નથી.'};
+document.getElementById('stop').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.style.display='none';cs.textContent='કેમેરા બંધ છે.'};
+</script></body></html>
